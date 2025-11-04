@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Plane Tickets — Bli Tiketa</title>
+  <style>
+    :root{
+      --accent:#0066cc;
+      --muted:#666;
+      --card:#fff;
+      --bg:#f4f7fb;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    body{
+      background:linear-gradient(180deg,var(--bg),#eef4ff 60%);
+      margin:0;
+      padding:32px;
+      color:#0b2540;
+    }
+    .container{
+      max-width:920px;
+      margin:0 auto;
+      display:grid;
+      grid-template-columns: 1fr 360px;
+      gap:24px;
+      align-items:start;
+    }
+    header{
+      grid-column:1/-1;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:8px;
+    }
+    h1{margin:0;font-size:20px}
+    .card{
+      background:var(--card);
+      border-radius:12px;
+      padding:18px;
+      box-shadow:0 4px 20px rgba(28,45,78,0.06);
+    }
+    label{display:block;font-size:13px;color:var(--muted);margin-top:12px}
+    select,input[type="datetime-local"],input[type="number"]{
+      width:100%;
+      padding:10px;
+      margin-top:6px;
+      border-radius:8px;
+      border:1px solid #d8e2f0;
+      font-size:14px;
+      box-sizing:border-box;
+    }
+    .row{display:flex;gap:12px}
+    .row > *{flex:1}
+    .small{font-size:13px;color:var(--muted);margin-top:8px}
+    button{
+      background:var(--accent);
+      color:#fff;
+      border:none;
+      padding:10px 14px;
+      border-radius:10px;
+      cursor:pointer;
+      font-weight:600;
+    }
+    .secondary{background:#eef6ff;color:var(--accent);border:1px solid #d8eafc}
+    .result{
+      background:linear-gradient(180deg,#fff,#fbfdff);
+      padding:14px;
+      border-radius:10px;
+      margin-top:12px;
+      border:1px solid #e6eefb;
+    }
+    .receipt{font-size:14px}
+    .muted{color:var(--muted)}
+    .center{display:flex;gap:8px;align-items:center;justify-content:center}
+    footer{grid-column:1/-1;text-align:center;color:var(--muted);font-size:13px;margin-top:18px}
+    @media (max-width:880px){
+      .container{grid-template-columns:1fr; padding:12px}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Plane Tickets — Bli Tiketa</h1>
+      <div class="muted">Simulues i lehtë i fluturimeve</div>
+    </header>
+
+    <!-- Form - majtas -->
+    <div class="card">
+      <h2 style="margin:0 0 8px 0;font-size:16px">Zgjidh fluturimin</h2>
+
+      <div class="row">
+        <div>
+          <label>Origjina</label>
+          <select id="origin">
+            <option value="Europe/Tirane">Tiranë (Tirana) — Europe/Tirane</option>
+            <option value="Europe/Vienna">Vjenë — Europe/Vienna</option>
+            <option value="Europe/London">Londër — Europe/London</option>
+            <option value="America/New_York">New York — America/New_York</option>
+            <option value="Asia/Istanbul">Stamboll — Asia/Istanbul</option>
+            <option value="Asia/Dubai">Dubai — Asia/Dubai</option>
+          </select>
+        </div>
+        <div>
+          <label>Destinacioni</label>
+          <select id="destination">
+            <option value="Europe/Vienna">Vjenë — Europe/Vienna</option>
+            <option value="Europe/Tirane">Tiranë (Tirana) — Europe/Tirane</option>
+            <option value="Europe/London">Londër — Europe/London</option>
+            <option value="America/New_York">New York — America/New_York</option>
+            <option value="Asia/Istanbul">Stamboll — Asia/Istanbul</option>
+            <option value="Asia/Dubai">Dubai — Asia/Dubai</option>
+          </select>
+        </div>
+      </div>
+
+      <label>Data & ora e nisjes (lokale të origjinës)</label>
+      <input id="departure" type="datetime-local">
+
+      <label>Kohëzgjatja e fluturimit (ose zgjidh një opsion)</label>
+      <div class="row">
+        <select id="presetDuration">
+          <option value="">-- Zgjidh kohëzgjatje --</option>
+          <option value="01:30">1h 30m — Short</option>
+          <option value="02:15">2h 15m — Regional</option>
+          <option value="04:00">4h 00m — Medium</option>
+          <option value="07:30">7h 30m — Long</option>
+          <option value="10:45">10h 45m — Intercontinental</option>
+        </select>
+        <input id="durationCustom" type="text" placeholder="p.sh. 02:10 (hh:mm)">
+      </div>
+      <div class="small">Shënim: orët e shfaqura do të llogariten mbi bazë të zonave të orarit të përzgjedhura (IANA time zones).</div>
+
+      <div style="margin-top:14px;display:flex;gap:8px;align-items:center">
+        <button id="calcBtn">Llogarit Mbërritjen</button>
+        <button id="swapBtn" class="secondary">Ndrysho Origj/Dest</button>
+      </div>
+
+      <div id="output" class="result" style="display:none;margin-top:12px"></div>
+
+      <div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end">
+        <button id="buyBtn">Bli Tiketën</button>
+      </div>
+    </div>
+
+    <!-- Summary / Konfirmim - djathtas -->
+    <aside class="card" id="summaryCard">
+      <h3 style="margin:0 0 8px 0">Përmbledhje</h3>
+      <div class="muted small">Detajet e fluturimit dhe koha e mbërritjes:</div>
+      <div id="summary" class="receipt" style="margin-top:12px">
+        Nuk ka fluturime të zgjedhura.
+      </div>
+    </aside>
+    <button id="historibtn">
+      <a href="historia.html">history of our company-historia e kompanise tone</a>
+    </button>
+
+    <footer>Ky është një demo; pagesa nuk kryhet realisht.</footer>
+  </div>
+
+  <script>
+    // --- Helper functions ---
+    function pad(n){ return n.toString().padStart(2,'0'); }
+
+    // Parse hh:mm string into minutes
+    function parseDurationToMinutes(str){
+      if(!str) return null;
+      // Accept "HH:MM" or "H:MM" or "Xh Ym" (basic)
+      let m = str.match(/^(\d{1,2}):(\d{2})$/);
+      if(m){
+        return parseInt(m[1],10)*60 + parseInt(m[2],10);
+      }
+      m = str.match(/(\d+)h(?:ou)?r?s?\s*(\d+)?m?/i);
+      if(m){
+        return parseInt(m[1],10)*60 + (m[2]?parseInt(m[2],10):0);
+      }
+      return null;
+    }
+
+    // Format Date object into readable string for a given timeZone
+    function formatInTimeZone(date, timeZone){
+      try{
+        return new Intl.DateTimeFormat(undefined, {
+          timeZone,
+          year:'numeric',
+          month:'short',
+          day:'2-digit',
+          hour:'2-digit',
+          minute:'2-digit',
+          hour12:false
+        }).format(date);
+      }catch(e){
+        // fallback to local string
+        return date.toLocaleString();
+      }
+    }
+
+    // Convert local departure (selected by user) + origin timezone into an absolute Date (UTC)
+    function getUTCFromLocalInput(localDateTimeValue, originTZ){
+      // localDateTimeValue is "YYYY-MM-DDTHH:MM"
+      // Create a Date using the components and treat them as if in originTZ.
+      // JS Date doesn't construct directly in arbitrary timezone, but we can get the timezone offset difference
+      // We'll use Intl to get the offset of originTZ at that moment.
+      const [datePart, timePart] = localDateTimeValue.split('T');
+      if(!datePart || !timePart) return null;
+      const [y,m,d] = datePart.split('-').map(Number);
+      const [hh,mm] = timePart.split(':').map(Number);
+      // Create a Date representing the same Y-M-D H:M in UTC, then compute the offset between originTZ and UTC.
+      // To compute offset, find what the formatted hour would be in originTZ for a known UTC timestamp.
+      // Approach: build an ISO string in UTC for that local wall time by finding the timezone offset via formatting.
+      // Simpler approach: Use Date.UTC to get timestamp for assumed UTC, then get what local time in originTZ would be — iterate to compute offset.
+      // We'll use Intl.DateTimeFormat to get the parts of the same instant and compute offset by binary search around matching local time.
+      // Simpler reliable method: create a Date object using Date.UTC(y,m-1,d,hh,mm) => this is a timestamp for that wall time in UTC.
+      // Then compute what clock the originTZ shows at that timestamp. If it equals the provided time, then originTZ==UTC (rare).
+      // We'll instead use this trick: use toLocaleString with timeZone on a Date constructed as Date.UTC and then compute diff in minutes.
+      const assumedUTC = Date.UTC(y, m-1, d, hh, mm, 0);
+      const dt = new Date(assumedUTC);
+      // format that dt in originTZ to get the parts
+      const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: originTZ,
+        year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hour12:false
+      }).formatToParts(dt);
+      // Reconstruct the formatted as parts:
+      const obj = {};
+      parts.forEach(p=>obj[p.type]=p.value);
+      // The formatted local time in originTZ for the instant 'assumedUTC'
+      const formattedLocal = `${obj.year}-${obj.month}-${obj.day}T${obj.hour}:${obj.minute}`;
+      // Compare to user's input:
+      const inputLocal = `${pad(y)}-${pad(m)}-${pad(d)}T${pad(hh)}:${pad(mm)}`;
+      // If they match, then assumedUTC corresponds to the same clock in originTZ -> actual UTC time = assumedUTC - offset*60*1000 (offset=0)
+      // But typically they won't match. We want to find actual UTC timestamp such that when displayed in originTZ shows user's inputLocal.
+      // We'll compute the offset in minutes = (Date.UTC(...) - actualUTC) / 60000 where actualUTC is what we need to find.
+      // A simpler robust approach: find the timestamp at which the formatted local equals inputLocal by shifting by +/- 24h search (small cost).
+      // We'll perform small search +/- 2 days (enough to cross DST).
+      const target = inputLocal;
+      // search window: from assumedUTC - 36h to assumedUTC + 36h, step 15 minutes
+      const start = assumedUTC - 36*3600*1000;
+      const end   = assumedUTC + 36*3600*1000;
+      for(let ts = start; ts <= end; ts += 15*60000){
+        const parts2 = new Intl.DateTimeFormat('en-US', {
+          timeZone: originTZ,
+          year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hour12:false
+        }).formatToParts(new Date(ts));
+        const o2 = {};
+        parts2.forEach(p=>o2[p.type]=p.value);
+        const f2 = `${o2.year}-${o2.month}-${o2.day}T${o2.hour}:${o2.minute}`;
+        if(f2 === target){
+          return new Date(ts); // this ts is the UTC timestamp representing that local wall time in originTZ
+        }
+      }
+      return null;
+    }
+
+    // Add minutes to a Date (returns new Date)
+    function addMinutes(date, minutes){
+      return new Date(date.getTime() + minutes*60000);
+    }
+
+    // --- DOM elements ---
+    const originEl = document.getElementById('origin');
+    const destEl = document.getElementById('destination');
+    const depEl = document.getElementById('departure');
+    const presetEl = document.getElementById('presetDuration');
+    const customEl = document.getElementById('durationCustom');
+    const calcBtn = document.getElementById('calcBtn');
+    const swapBtn = document.getElementById('swapBtn');
+    const output = document.getElementById('output');
+    const summary = document.getElementById('summary');
+    const buyBtn = document.getElementById('buyBtn');
+
+    // Swap origin/destination
+    swapBtn.addEventListener('click', ()=>{
+      const tmp = originEl.value;
+      originEl.value = destEl.value;
+      destEl.value = tmp;
+      updateSummary("Origjina dhe destinacioni u ndërruan.");
+    });
+
+    // When preset selected, copy into custom
+    presetEl.addEventListener('change', ()=>{
+      if(presetEl.value) customEl.value = presetEl.value;
+    });
+
+    function updateSummary(msg){
+      const oName = originEl.options[originEl.selectedIndex].text;
+      const dName = destEl.options[destEl.selectedIndex].text;
+      summary.innerHTML = `<div><strong>${oName}</strong> → <strong>${dName}</strong></div>
+        <div class="muted" style="margin-top:6px">${msg || 'Zgjidhni detalet dhe klikoni "Llogarit Mbërritjen".'}</div>`;
+    }
+
+    // initial
+    updateSummary();
+
+    calcBtn.addEventListener('click', ()=> {
+      // Clear previous
+      output.style.display = 'none';
+      output.innerHTML = '';
+
+      const originTZ = originEl.value;
+      const destTZ = destEl.value;
+      const depValue = depEl.value;
+      if(!depValue){
+        alert('Zgjidhni datën dhe orën e nisjes (departures).');
+        return;
+      }
+      // Parse duration
+      const durStr = customEl.value.trim();
+      const durMin = parseDurationToMinutes(durStr);
+      if(durMin === null){
+        alert('Vendosni një kohëzgjatje të vlefshme në formatin HH:MM (p.sh. 02:10).');
+        return;
+      }
+
+      // Compute UTC departure time using origin timezone
+      const utcDeparture = getUTCFromLocalInput(depValue, originTZ);
+      if(!utcDeparture){
+        alert('Nuk mund të interpretosh kohën e nisjes për zonën e orarit të zgjedhur. Provo datë/orë tjetër.');
+        return;
+      }
+
+      // Arrival UTC
+      const utcArrival = addMinutes(utcDeparture, durMin);
+
+      // Format strings
+      const depLocalStr_origin = formatInTimeZone(utcDeparture, originTZ);
+      const arrLocalStr_dest = formatInTimeZone(utcArrival, destTZ);
+      const arrLocalStr_origin = formatInTimeZone(utcArrival, originTZ);
+      const durationHours = Math.floor(durMin/60), durationMinutes = durMin%60;
+
+      // Show output and summary
+      output.style.display = 'block';
+      output.innerHTML = `
+        <div><strong>Koha e nisjes (lokale, ${originEl.options[originEl.selectedIndex].text.split('—')[0].trim()}):</strong>
+          <div class="muted">${depLocalStr_origin}</div>
+        </div>
+        <div style="margin-top:8px"><strong>Koha e mbërritjes (lokale, ${destEl.options[destEl.selectedIndex].text.split('—')[0].trim()}):</strong>
+          <div class="muted">${arrLocalStr_dest}</div>
+        </div>
+        <div style="margin-top:8px"><strong>Koha e mbërritjes (në kohën e origjinës):</strong>
+          <div class="muted">${arrLocalStr_origin}</div>
+        </div>
+        <div style="margin-top:10px"><strong>Kohëzgjatja:</strong>
+          <div class="muted">${pad(durationHours)}h ${pad(durationMinutes)}m</div>
+        </div>
+      `;
+
+      updateSummary(`Nisje: ${depLocalStr_origin}  — Mbërritje: ${arrLocalStr_dest}   — Kohëzgjatja: ${pad(durationHours)}h ${pad(durationMinutes)}m`);
+      // Store last computed for "buy"
+      lastComputed = {
+        originTZ, destTZ, depLocalStr_origin, arrLocalStr_dest, arrLocalStr_origin,
+        utcDeparture, utcArrival, durMin,
+        originName: originEl.options[originEl.selectedIndex].text,
+        destName: destEl.options[destEl.selectedIndex].text
+      };
+    });
+
+    // Last computed result to be used by buy
+    let lastComputed = null;
+
+    buyBtn.addEventListener('click', ()=>{
+      if(!lastComputed){
+        alert('Ju lutem, llogaritni mbërritjen përpara se të blini (klikoni "Llogarit Mbërritjen").');
+        return;
+      }
+      // Simulo "blerjen" dhe shfaq faturën
+      const ticketID = 'TKT-' + Math.random().toString(36).slice(2,9).toUpperCase();
+      const price = (50 + Math.round(lastComputed.durMin/60*40)).toFixed(2); // simple price formula
+      const purchasedAt = new Date();
+
+      const receiptHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div style="font-size:15px;font-weight:700">Biletë e blerë</div>
+            <div class="muted" style="margin-top:6px">${lastComputed.originName} → ${lastComputed.destName}</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-weight:700">${price} EUR</div>
+            <div class="muted">ID: ${ticketID}</div>
+          </div>
+        </div>
+        <hr style="margin:10px 0;border:none;border-top:1px solid #eef2fb" />
+        <div><strong>Nisja:</strong> <div class="muted">${lastComputed.depLocalStr_origin}</div></div>
+        <div style="margin-top:6px"><strong>Mbërritja:</strong> <div class="muted">${lastComputed.arrLocalStr_dest}</div></div>
+        <div style="margin-top:6px"><strong>Koha e blerjes:</strong> <div class="muted">${purchasedAt.toLocaleString()}</div></div>
+        <div style="margin-top:10px;text-align:center">
+          <button id="downloadTicketBtn" style="background:#0b2540;padding:8px 12px;border-radius:8px;border:none;color:#fff;cursor:pointer">Shkarko Biletën (PDF)</button>
+          <button id="closeReceipt" class="secondary" style="margin-left:8px">Mbyll</button>
+        </div>
+      `;
+      // Show modal-like overlay simple
+      const overlay = document.createElement('div');
+      overlay.style.position='fixed';
+      overlay.style.left=0; overlay.style.top=0; overlay.style.right=0; overlay.style.bottom=0;
+      overlay.style.background='rgba(6,10,20,0.35)';
+      overlay.style.display='flex';
+      overlay.style.alignItems='center';
+      overlay.style.justifyContent='center';
+      overlay.style.zIndex=9999;
+
+      const box = document.createElement('div');
+      box.className='card';
+      box.style.width='420px';
+      box.innerHTML = receiptHTML;
+
+      overlay.appendChild(box);
+      document.body.appendChild(overlay);
+
+      // hook buttons
+      box.querySelector('#closeReceipt').addEventListener('click', ()=>{ document.body.removeChild(overlay); });
+      box.querySelector('#downloadTicketBtn').addEventListener('click', ()=>{
+        // Create a simple text "PDF-like" file for demo (actually a text file). Real PDF generation requires libs or server.
+        const content = `BILETË E SIMPLE
+ID: ${ticketID}
+${lastComputed.originName} -> ${lastComputed.destName}
+
+Nisja: ${lastComputed.depLocalStr_origin}
+Mbërritja: ${lastComputed.arrLocalStr_dest}
+Çmimi: ${price} EUR
+Koha e blerjes: ${purchasedAt.toLocaleString()}
+
+(Kjo është vetëm një demonstrim — nuk është dokument origjinal)`;
+        const blob = new Blob([content], {type:'text/plain'});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${ticketID}.txt`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      });
+    });
+
+    // Accessibility: if user changes origin/dest update summary
+    originEl.addEventListener('change', ()=>updateSummary());
+    destEl.addEventListener('change', ()=>updateSummary());
+    depEl.addEventListener('change', ()=>updateSummary());
+
+  </script>
+</body>
+</html>
